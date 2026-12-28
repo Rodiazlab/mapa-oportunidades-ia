@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Oportunidades con IA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='800' font-size='28'%3EIA%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">IA</div>
+        <div>
+          <h1>Mapa de Oportunidades con IA</h1>
+          <p class="subtitle">Tablero público y compartido de oportunidades de negocio detectadas en ciudades</p>
+        </div>
+      </div>
+
+      <div class="status-pill" id="connectionStatus" aria-live="polite">
+        <span class="status-dot"></span>
+        <span class="status-text">Conectando con Supabase…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Panel izquierdo: formulario de publicación -->
+    <aside class="publish-panel" aria-labelledby="publish-heading">
+      <div class="panel-header">
+        <h2 id="publish-heading">Publicar oportunidad</h2>
+        <p>Se guarda en Supabase y es visible al instante para cualquier persona.</p>
+      </div>
+
+      <form id="opportunityForm" class="opportunity-form" novalidate>
+        <div class="field">
+          <label for="name">Nombre de la oportunidad *</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Ej. Asistente IA para clínicas dentales"
+            maxlength="120"
+            required
+          />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="city">Ciudad *</label>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              placeholder="Ej. Sevilla"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="country">País *</label>
+            <input
+              type="text"
+              id="country"
+              name="country"
+              placeholder="Ej. España"
+              maxlength="80"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="category">Categoría *</label>
+            <select id="category" name="category" required>
+              <option value="">Selecciona…</option>
+              <option value="Comercio Local">Comercio Local</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Movilidad y Logística">Movilidad y Logística</option>
+              <option value="Salud y Bienestar">Salud y Bienestar</option>
+              <option value="Turismo y Hostelería">Turismo y Hostelería</option>
+              <option value="Educación">Educación</option>
+              <option value="Inmobiliaria">Inmobiliaria</option>
+              <option value="Legal y Finanzas">Legal y Finanzas</option>
+              <option value="Sostenibilidad">Sostenibilidad</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="potential">Potencial *</label>
+            <select id="potential" name="potential" required>
+              <option value="">Selecciona…</option>
+              <option value="Alto">Alto</option>
+              <option value="Medio">Medio</option>
+              <option value="Bajo">Bajo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="problem">Problema detectado *</label>
+          <textarea
+            id="problem"
+            name="problem"
+            rows="3"
+            placeholder="Describe el problema real que has observado en esa ciudad…"
+            maxlength="600"
+            required
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="ai_solution">Solución con IA *</label>
+          <textarea
+            id="ai_solution"
+            name="ai_solution"
+            rows="3"
+            placeholder="¿Cómo resolvería la IA este problema de forma práctica?"
+            maxlength="600"
+            required
+          ></textarea>
+        </div>
+
+        <p id="formFeedback" class="form-feedback" role="status" aria-live="polite"></p>
+
+        <button type="submit" id="submitBtn" class="btn-primary">
+          Publicar oportunidad
+        </button>
+      </form>
+    </aside>
+
+    <!-- Panel derecho: estadísticas, filtros y listado público -->
+    <section class="feed-section" aria-labelledby="feed-heading">
+      <div class="stats-bar" aria-label="Resumen público">
+        <div class="stat-card">
+          <span class="stat-value" id="statTotal">0</span>
+          <span class="stat-label">Oportunidades</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statCities">0</span>
+          <span class="stat-label">Ciudades</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statCountries">0</span>
+          <span class="stat-label">Países</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-value" id="statLikes">0</span>
+          <span class="stat-label">Likes totales</span>
+        </div>
+      </div>
+
+      <div class="filters-card">
+        <div class="filters-top">
+          <h2 id="feed-heading">Oportunidades publicadas</h2>
+          <div class="filters-actions">
+            <button type="button" id="refreshBtn" class="btn-secondary">
+              Actualizar
+            </button>
+            <button type="button" id="clearFiltersBtn" class="btn-ghost">
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="field">
+            <label for="filterCountry">País</label>
+            <select id="filterCountry">
+              <option value="">Todos los países</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterCity">Ciudad</label>
+            <select id="filterCity">
+              <option value="">Todas las ciudades</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterCategory">Categoría</label>
+            <select id="filterCategory">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sortBy">Ordenar por</label>
+            <select id="sortBy">
+              <option value="recent">Más recientes</option>
+              <option value="likes">Más likes</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="results-meta" id="resultsMeta">Cargando oportunidades desde Supabase…</p>
+      </div>
+
+      <div id="opportunitiesList" class="opportunities-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Datos guardados y compartidos en tiempo real mediante <strong>Supabase</strong> (sin almacenamiento local).
+    </div>
+  </footer>
+
+  <!-- Cliente oficial de Supabase JS v2 (versión fijada) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
